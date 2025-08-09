@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Josh Hutcherson Jump</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #222; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    canvas { background: #333; border: 3px solid #fff; }
+  </style>
+</head>
+<body>
+  <canvas id="game" width="800" height="400"></canvas>
+  <script>
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+
+    const playerImg = new Image();
+    playerImg.src = 'https://www.celebrity-cutouts.com/wp-content/uploads/2018/05/josh-hutcherson-celebrity-mask.jpg'; // Josh Hutcherson floating-head
+
+    const spikeImg = new Image();
+    spikeImg.src = 'https://images-wixmp-ed30a86b8c4ca887773594c2.wixmp.com/f/9d4b4ea9-3892-4c26-a933-4d1c1d416a25/dg1e5ng-2169d759-98eb-402d-bc0c-7d73006c6f09.png'; // Live-action Springtrap spike
+
+    let player = { x: 50, y: 300, width: 50, height: 50, dy: 0, jumpPower: -12, gravity: 0.6, onGround: true };
+    let spikes = [];
+    let speed = 4;
+    let score = 0;
+
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && player.onGround) {
+        player.dy = player.jumpPower;
+        player.onGround = false;
+      }
+    });
+
+    function spawnSpike() {
+      spikes.push({ x: canvas.width, y: 300, width: 50, height: 50 });
+    }
+
+    function update() {
+      player.dy += player.gravity;
+      player.y += player.dy;
+      if (player.y >= 300) {
+        player.y = 300;
+        player.dy = 0;
+        player.onGround = true;
+      }
+      for (let i = spikes.length - 1; i >= 0; i--) {
+        spikes[i].x -= speed;
+        if (spikes[i].x + spikes[i].width < 0) {
+          spikes.splice(i, 1);
+          score++;
+          speed += 0.2;
+        }
+      }
+      for (let spike of spikes) {
+        if (player.x < spike.x + spike.width && player.x + player.width > spike.x &&
+            player.y < spike.y + spike.height && player.y + player.height > spike.y) {
+          alert("Game Over! Score: " + score);
+          document.location.reload();
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(playerImg, player.x, player.y, player.width, player.height);
+      for (let spike of spikes) {
+        ctx.drawImage(spikeImg, spike.x, spike.y, spike.width, spike.height);
+      }
+      ctx.fillStyle = '#fff';
+      ctx.font = '20px Arial';
+      ctx.fillText("Score: " + score, 10, 20);
+    }
+
+    let frame = 0;
+    function gameLoop() {
+      update();
+      draw();
+      frame++;
+      if (frame % 90 === 0) spawnSpike();
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
